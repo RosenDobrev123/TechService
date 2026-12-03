@@ -7,9 +7,7 @@ Console.OutputEncoding = Encoding.UTF8;
 
 using var context = new TechServiceDbContext();
 
-
 context.Database.Migrate();
-
 
 if (!context.Customers.Any())
 {
@@ -18,7 +16,7 @@ if (!context.Customers.Any())
 }
 else
 {
-    Console.WriteLine("Данните вече съществуват – въвеждането е пропуснато.");
+    Console.WriteLine("Данните вече съществуват, въвеждането е пропуснато.");
 }
 
 var ivan = context.Customers.First(c => c.FullName == "Иван Петров");
@@ -54,7 +52,6 @@ context.SaveChanges();
 
 Console.WriteLine();
 
-
 Console.WriteLine("=== 1. Клиенти и устройства ===");
 var customers = context.Customers
     .AsNoTracking()
@@ -84,7 +81,6 @@ foreach (var c in customers)
 }
 Console.WriteLine();
 
-// 2. Незавършени заявки
 Console.WriteLine("=== 2. Незавършени заявки ===");
 var openOrders = context.RepairOrders
     .AsNoTracking()
@@ -107,7 +103,6 @@ foreach (var o in openOrders)
 Console.WriteLine($"Общо незавършени: {openOrders.Count}");
 Console.WriteLine();
 
-
 Console.WriteLine("=== 3. Дейности и обща цена по заявки ===");
 var ordersWithTasks = context.RepairOrders
     .AsNoTracking()
@@ -128,7 +123,7 @@ var ordersWithTasks = context.RepairOrders
 
 foreach (var o in ordersWithTasks)
 {
-    Console.WriteLine($"Заявка #{o.Id} – {o.Brand} {o.Model}: {o.ReportedProblem}");
+    Console.WriteLine($"Заявка #{o.Id} - {o.Brand} {o.Model}: {o.ReportedProblem}");
     foreach (var t in o.Tasks)
     {
         Console.WriteLine($"    - {t.Description}: {t.Price:F2}");
@@ -136,7 +131,6 @@ foreach (var o in ordersWithTasks)
     Console.WriteLine($"    Обща цена: {o.Total:F2}");
 }
 Console.WriteLine();
-
 
 Console.WriteLine("=== 4. История на Lenovo ThinkPad T480 (LT480-001) ===");
 var history = context.RepairOrders
@@ -160,7 +154,6 @@ foreach (var h in history)
     Console.WriteLine($"{h.CreatedOn:dd.MM.yyyy} | {h.ReportedProblem} | {status} | {h.Total:F2}");
 }
 Console.WriteLine();
-
 
 Console.WriteLine("=== 5. Проверка ===");
 Console.WriteLine($"Клиенти: {context.Customers.Count()}, устройства: {context.Devices.Count()}, " +
