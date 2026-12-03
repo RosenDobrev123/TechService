@@ -7,10 +7,10 @@ Console.OutputEncoding = Encoding.UTF8;
 
 using var context = new TechServiceDbContext();
 
-// Прилага миграциите (InitialCreate), ако още не са приложени. Не се използва EnsureCreated().
+
 context.Database.Migrate();
 
-// Еднократно въвеждане на примерните данни – само ако базата е празна.
+
 if (!context.Customers.Any())
 {
     SeedData.Seed(context);
@@ -21,16 +21,47 @@ else
     Console.WriteLine("Данните вече съществуват – въвеждането е пропуснато.");
 }
 
+var ivan = context.Customers.First(c => c.FullName == "Иван Петров");
+if (ivan.Email == null)
+{
+    ivan.Email = "ivan.petrov@example.com";
+}
+
+var maria = context.Customers.First(c => c.FullName == "Мария Георгиева");
+if (maria.Email == null)
+{
+    maria.Email = "maria.georgieva@example.com";
+}
+
+if (string.IsNullOrWhiteSpace(maria.Phone))
+{
+    maria.Phone = "0888123456";
+}
+
+var nikolay = context.Customers.First(c => c.FullName == "Николай Димитров");
+if (string.IsNullOrWhiteSpace(nikolay.Phone))
+{
+    nikolay.Phone = "0877654321";
+}
+
+var cleaning = context.RepairTasks.FirstOrDefault(t => t.Description == "Почистване на охлаждането");
+if (cleaning != null)
+{
+    cleaning.Description = "Почистване на охладителната система от натрупан прах, демонтаж и почистване на вентилатора, проверка на въздушния поток и измерване на температурите при продължително натоварване.";
+}
+
+context.SaveChanges();
+
 Console.WriteLine();
 
-// 1. Всички клиенти и техните устройства
+
 Console.WriteLine("=== 1. Клиенти и устройства ===");
 var customers = context.Customers
     .AsNoTracking()
     .OrderBy(c => c.Id)
     .Select(c => new
     {
-        c.Name,
+        c.FullName,
         c.Phone,
         Devices = c.Devices
             .OrderBy(d => d.Id)
@@ -41,7 +72,7 @@ var customers = context.Customers
 
 foreach (var c in customers)
 {
-    Console.WriteLine($"{c.Name} (тел.: {c.Phone ?? "няма"})");
+    Console.WriteLine($"{c.FullName} (тел.: {c.Phone})");
     if (c.Devices.Count == 0)
     {
         Console.WriteLine("    (няма устройства)");
@@ -61,7 +92,7 @@ var openOrders = context.RepairOrders
     .OrderBy(o => o.CreatedOn)
     .Select(o => new
     {
-        CustomerName = o.Device.Customer.Name,
+        CustomerName = o.Device.Customer.FullName,
         o.Device.Brand,
         o.Device.Model,
         o.ReportedProblem,
@@ -76,7 +107,7 @@ foreach (var o in openOrders)
 Console.WriteLine($"Общо незавършени: {openOrders.Count}");
 Console.WriteLine();
 
-// 3. Дейности и обща цена за всяка заявка
+
 Console.WriteLine("=== 3. Дейности и обща цена по заявки ===");
 var ordersWithTasks = context.RepairOrders
     .AsNoTracking()
@@ -106,7 +137,7 @@ foreach (var o in ordersWithTasks)
 }
 Console.WriteLine();
 
-// 4. История на ремонтите на Lenovo ThinkPad T480 (LT480-001)
+
 Console.WriteLine("=== 4. История на Lenovo ThinkPad T480 (LT480-001) ===");
 var history = context.RepairOrders
     .AsNoTracking()
@@ -130,14 +161,14 @@ foreach (var h in history)
 }
 Console.WriteLine();
 
-// 5. Проверка на резултата
+
 Console.WriteLine("=== 5. Проверка ===");
 Console.WriteLine($"Клиенти: {context.Customers.Count()}, устройства: {context.Devices.Count()}, " +
                   $"заявки: {context.RepairOrders.Count()}, дейности: {context.RepairTasks.Count()}");
 Console.WriteLine($"Незавършени заявки: {context.RepairOrders.Count(o => !o.IsCompleted)}");
 Console.WriteLine($"История на Lenovo ThinkPad T480: {history.Count} заявки " +
                   $"({history.Count(h => h.IsCompleted)} завършена, {history.Count(h => !h.IsCompleted)} незавършена)");
-Console.WriteLine($"Клиенти без телефон: {context.Customers.Count(c => c.Phone == null)}");
+Console.WriteLine($"Клиенти с имейл: {context.Customers.Count(c => c.Email != null)}");
 Console.WriteLine($"Устройства без сериен номер: {context.Devices.Count(d => d.SerialNumber == null)}");
 Console.WriteLine($"Сбор на цените на всички дейности: {context.RepairTasks.Sum(t => t.Price):F2}");
 
@@ -149,18 +180,18 @@ static class SeedData
         {
             new Customer
             {
-                Name = "Иван Петров",
+                FullName = "Иван Петров",
                 Phone = "0898898898",
             },
             new Customer
             {
-                Name = "Мария Георгиева",
-                Phone = null,
+                FullName = "Мария Георгиева",
+                Phone = "0888123456",
             },
             new Customer
             {
-                Name = "Николай Димитров",
-                Phone = null,
+                FullName = "Николай Димитров",
+                Phone = "0877654321",
             },
         };
 
