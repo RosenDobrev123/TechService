@@ -1,12 +1,12 @@
-# TechService – Сервиз за компютърна техника
+# TechService - Сервиз за компютърна техника
 
 Конзолно C# приложение (.NET 10) с EF Core Code First и SQL Server (база `TechServiceDB`).
 
 ## Структура
-- `Models/` – `Customer`, `Device`, `RepairOrder`, `RepairTask`
-- `Data/TechServiceDbContext.cs` – контекст с `DbSet`-ове `Customers`, `Devices`, `RepairOrders`, `RepairTasks`
-- `Migrations/` – миграциите (`InitialCreate` + 4 за част 2)
-- `Program.cs` – прилагане на миграцията, еднократно въвеждане на примерните данни и справки
+- `Models/` - `Customer`, `Device`, `RepairOrder`, `RepairTask`
+- `Data/TechServiceDbContext.cs` - контекст с `DbSet`-ове `Customers`, `Devices`, `RepairOrders`, `RepairTasks`
+- `Migrations/` - миграциите (`InitialCreate` + 4 за част 2)
+- `Program.cs` - прилагане на миграцията, еднократно въвеждане на примерните данни и справки
 
 Връзки: Customers → Devices → RepairOrders → RepairTasks (всички едно към много).
 
@@ -33,12 +33,12 @@
 | Липсващи стойности | 2 клиента без телефон, 1 устройство без сериен номер |
 | Сбор на цените | 485,00 |
 
-## Част 2 – допълнителни изисквания
+## Част 2 - допълнителни изисквания
 Всяко изискване е с отделна миграция:
 
-1. `AddCustomerEmail` – ново незадължително поле `Email` (до 100 символа). Попълнени са имейлите на Иван Петров и Мария Георгиева, на Николай Димитров остава `null`.
-2. `ExpandRepairTaskDescription` – `RepairTask.Description` е до 500 символа. Описанието „Почистване на охлаждането“ е заменено с по-подробния текст.
-3. `RenameCustomerName` – `Name` е преименувано на `FullName`. В миграцията е използвано `RenameColumn`, за да не се губят данни.
-4. `RequireCustomerPhone` – първо са попълнени липсващите телефони, след това `Phone` е направено задължително.
+1. `AddCustomerEmail` - ново незадължително поле `Email` (до 100 символа). Попълнени са имейлите на Иван Петров и Мария Георгиева, на Николай Димитров остава `null`.
+2. `ExpandRepairTaskDescription` - `RepairTask.Description` е до 500 символа. Описанието „Почистване на охлаждането“ е заменено с по-подробния текст.
+3. `RenameCustomerName` - `Name` е преименувано на `FullName`. В миграцията е използвано `RenameColumn`, за да не се губят данни.
+4. `RequireCustomerPhone` - първо са попълнени липсващите телефони, след това `Phone` е направено задължително.
 
 След промените в базата има 3 клиента, 5 устройства, 6 заявки и 12 дейности, 3 незавършени заявки и сбор 485,00.
